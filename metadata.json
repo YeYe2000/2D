@@ -1,0 +1,6 @@
+{
+  "name": "SET & 2D Manual Calc",
+  "description": "Real-time SET Index & 2D result calculator with manual Set / Value override mode when API data is unavailable.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
