@@ -39,6 +39,17 @@ jobs:
             gradle assembleDebug
           fi
 
+      - name: Create Source Code Zip
+        run: |
+          python3 -c "import zipfile, os; z = zipfile.ZipFile('project_source.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), '.')) for r, d, fs in os.walk('.') if not any(x in r for x in ['.gradle', '.git', 'build', '.build-outputs']) for f in fs if f != 'project_source.zip']"
+
+      - name: Upload Source Code Zip Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2D-ThaiStock-Source-Code-Zip
+          path: project_source.zip
+          retention-days: 30
+
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
