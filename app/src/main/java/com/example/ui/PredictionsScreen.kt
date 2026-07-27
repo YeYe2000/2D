@@ -144,7 +144,7 @@ fun PredictionsScreen(
         when (selectedPredictionTab) {
             0 -> DailyTipsSection(uiState = uiState)
             1 -> FormulaGeneratorSection(uiState = uiState)
-            2 -> WeeklyHotPairsSection()
+            2 -> WeeklyHotPairsSection(uiState = uiState)
         }
     }
 }
@@ -154,27 +154,105 @@ fun PredictionsScreen(
 fun DailyTipsSection(uiState: Set2DUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
-        // Morning Session Tips
+        // Nurture Hit Celebration Banner
+        if (uiState.nurtureHitMessage != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF2E7D32))
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = uiState.nurtureHitMessage,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+        }
+
+        // Morning Session Tips (V5 Live Model)
         PredictionCard(
             sessionTitle = "မနက်ပိုင်း 2D ခန့်မှန်းချက် (12:01 PM)",
-            keyDigit = "4 / 8",
-            headDigit = "ထိပ် - 4",
-            tailDigit = "ပိတ် - 2",
-            bestPairs = listOf("42", "48", "82", "84", "40", "89"),
-            accuracyNote = "SET Index ပုံသေနည်း မနက်ပိုင်း ခန့်မှန်းဂဏန်း"
+            keyDigit = "${uiState.pmPrediction.getOrNull(0) ?: '9'} / ${uiState.pmPrediction.getOrNull(1) ?: '4'}",
+            headDigit = "ထိပ် - ${uiState.pmPrediction.getOrNull(0) ?: '9'}",
+            tailDigit = "ပိတ် - ${uiState.pmPrediction.getOrNull(1) ?: '4'}",
+            bestPairs = uiState.pmCombinations,
+            accuracyNote = "V5 SET Index Model"
         )
 
-        // Evening Session Tips
+        // Evening Session Tips (V5 Live Model)
         PredictionCard(
             sessionTitle = "ညနေပိုင်း 2D ခန့်မှန်းချက် (4:30 PM)",
-            keyDigit = "3 / 9",
-            headDigit = "ထိပ် - 3",
-            tailDigit = "ပိတ် - 9",
-            bestPairs = listOf("39", "93", "31", "91", "36", "98"),
-            accuracyNote = "SET Index ပုံသေနည်း ညနေပိုင်း ခန့်မှန်းဂဏန်း"
+            keyDigit = "${uiState.evePrediction.getOrNull(0) ?: '3'} / ${uiState.evePrediction.getOrNull(1) ?: '9'}",
+            headDigit = "ထိပ် - ${uiState.evePrediction.getOrNull(0) ?: '3'}",
+            tailDigit = "ပိတ် - ${uiState.evePrediction.getOrNull(1) ?: '9'}",
+            bestPairs = uiState.eveCombinations,
+            accuracyNote = "V5 SET Index Model"
         )
 
-        // Hot Single Digits Overview
+        // Next Day / Monday Prediction Preview
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.TipsAndUpdates,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "နောက်တစ်ရက် ခန့်မှန်းချက် (${uiState.nextDayTargetDate})",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("မနက် (12:01 PM)", fontSize = 11.sp)
+                        Text(
+                            text = uiState.nextDayPmPrediction,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("ညနေ (4:30 PM)", fontSize = 11.sp)
+                        Text(
+                            text = uiState.nextDayEvePrediction,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+
+        // Hot & Cold Single Digits Overview
         ElevatedCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp)
@@ -191,7 +269,7 @@ fun DailyTipsSection(uiState: Set2DUiState) {
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "ယနေ့ အဓိက မွေးဂဏန်းနှင့် ဒီးဂဏန်းများ",
+                        text = "🔥 အထွက်များသော Hot Numbers (00-99)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
@@ -202,8 +280,7 @@ fun DailyTipsSection(uiState: Set2DUiState) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    val hotNumbers = listOf("42", "39", "82", "93", "18", "63")
-                    hotNumbers.forEach { num ->
+                    uiState.hotNumbers.forEach { num ->
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
@@ -216,6 +293,43 @@ fun DailyTipsSection(uiState: Set2DUiState) {
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Lightbulb,
+                        contentDescription = null,
+                        tint = Color(0xFF1976D2)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "❄️ အထွက်နည်းသော Cold Numbers",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    uiState.coldNumbers.forEach { num ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = num,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -432,7 +546,7 @@ fun FormulaGeneratorSection(uiState: Set2DUiState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WeeklyHotPairsSection() {
+fun WeeklyHotPairsSection(uiState: Set2DUiState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -456,6 +570,35 @@ fun WeeklyHotPairsSection() {
                 )
             }
 
+            // Nurture Number Badge
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "✨ လက်ရှိ မွေးထိုးရမည့် ဂဏန်း (Nurture Number):",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = uiState.nurtureNumber,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "နေ့တိုင်း မထွက်မချင်း မွေးထိုးပါ။ ထွက်လျှင် အလိုအလျောက် သတိပေးပြီး မွေးဂဏန်းအသစ် ရွေးချယ်ပေးပါမည်။",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    )
+                }
+            }
+
             Text(
                 text = "ယခုတစ်ပတ်အတွင်း ထွက်နိုင်ခြေ အလွန်များသော မွေးဂဏန်းများ:",
                 fontSize = 12.sp,
@@ -463,9 +606,9 @@ fun WeeklyHotPairsSection() {
             )
 
             val weeklyPairs = listOf(
-                Pair("၂၄ / ၄၂", "မွေးဂဏန်း - တနင်္လာ မှ သောကြာ"),
-                Pair("၆၈ / ၈၆", "မွေးဂဏန်း - မနက်ပိုင်း အကြိုက်"),
-                Pair("၉၁ / ၁၉", "မွေးဂဏန်း - ညနေပိုင်း အကြိုက်")
+                Pair("${uiState.nurtureNumber} / ${uiState.nurtureNumber.reversed()}", "မွေးဂဏန်း - တနင်္လာ မှ သောကြာ"),
+                Pair("${uiState.hotNumbers.getOrElse(0) { "24" }} / ${uiState.hotNumbers.getOrElse(1) { "42" }}", "မွေးဂဏန်း - မနက်ပိုင်း အကြိုက်"),
+                Pair("${uiState.hotNumbers.getOrElse(2) { "68" }} / ${uiState.hotNumbers.getOrElse(3) { "86" }}", "မွေးဂဏန်း - ညနေပိုင်း အကြိုက်")
             )
 
             weeklyPairs.forEach { (pair, desc) ->

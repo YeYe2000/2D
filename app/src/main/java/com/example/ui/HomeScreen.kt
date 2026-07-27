@@ -97,7 +97,10 @@ fun HomeScreen(
         }
 
         // Today's Predictions Quick Section Card
-        HomePredictionsQuickCard(onViewAll = { viewModel.selectTab(1) })
+        HomePredictionsQuickCard(
+            uiState = uiState,
+            onViewAll = { viewModel.selectTab(1) }
+        )
 
         // Quick Save Button
         Button(
@@ -549,7 +552,13 @@ fun ManualInputCard(
 }
 
 @Composable
-fun HomePredictionsQuickCard(onViewAll: () -> Unit) {
+fun HomePredictionsQuickCard(
+    uiState: Set2DUiState,
+    onViewAll: () -> Unit
+) {
+    val morningTips = uiState.pmCombinations.take(3).joinToString(", ").ifEmpty { "94, 95, 93" }
+    val eveningTips = uiState.eveCombinations.take(3).joinToString(", ").ifEmpty { "39, 40, 38" }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -598,8 +607,8 @@ fun HomePredictionsQuickCard(onViewAll: () -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("မနက်ခန့်မှန်း", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("42, 48, 82", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("မနက်ခန့်မှန်း (12:01)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(morningTips, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 }
 
@@ -610,8 +619,8 @@ fun HomePredictionsQuickCard(onViewAll: () -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("ညနေခန့်မှန်း", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("39, 93, 31", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("ညနေခန့်မှန်း (4:30)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(eveningTips, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 }
             }
